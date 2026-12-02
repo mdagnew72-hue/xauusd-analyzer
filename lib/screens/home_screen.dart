@@ -36,6 +36,44 @@ class _HomeScreenState extends State<HomeScreen> {
     _loadSettingsAndData();
   }
 
+import 'dart:async';
+import 'package:flutter/material.dart';
+import '../config/settings.dart';
+import '../models/candle.dart';
+import '../models/signal.dart';
+import '../services/data_service.dart';
+import '../services/storage_service.dart';
+import '../services/notification_service.dart';
+import '../analysis/signal_engine.dart';
+
+class HomeScreen extends StatefulWidget {
+  const HomeScreen({super.key});
+
+  @override
+  State<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends State<HomeScreen> {
+  String _symbol = AppSettings.defaultSymbol;
+  String _timeframe = AppSettings.defaultTimeframe;
+  
+  bool _isLoading = false;
+  String? _errorMessage;
+
+  List<Candle> _candles = [];
+  Signal? _latestSignal;
+  List<Signal> _signalHistory = [];
+
+  bool _isAutoRefreshActive = false;
+  Timer? _autoRefreshTimer;
+  SignalEngineParameters _params = SignalEngineParameters.defaults;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadSettingsAndData();
+  }
+
   @override
   void dispose() {
     _autoRefreshTimer?.cancel();
@@ -125,13 +163,6 @@ class _HomeScreenState extends State<HomeScreen> {
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('1-Minute Live Auto-Refresh Enabled')));
     }
   }
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Scaffold(
-      appBar: AppBar(title: Text('$_symbol [$_timeframe] Analyzer')),
-      body: Center(child: Text('Home Screen Loaded')),
-    );
-  }
+
 }
 
