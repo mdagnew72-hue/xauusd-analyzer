@@ -87,6 +87,31 @@ class Backtester {
             activeTrade.pnlPoints = activeTrade.stopLoss - activeTrade.entryPrice;
           } else if (hitTp) {
             activeTrade.exitTime = currentCandle.time;
+            activeTrade.exitPrice = activeTrade.takeProfit;
+            activeTrade.result = TradeResult.win;
+            activeTrade.pnlPoints = activeTrade.takeProfit - activeTrade.entryPrice;
+          }
+        } else {
+          if (currentCandle.high >= activeTrade.stopLoss) hitSl = true;
+          if (currentCandle.low <= activeTrade.takeProfit) hitTp = true;
+
+          if (hitSl && hitTp) {
+            activeTrade.exitTime = currentCandle.time;
+            activeTrade.exitPrice = activeTrade.stopLoss;
+            activeTrade.result = TradeResult.loss;
+            activeTrade.pnlPoints = activeTrade.entryPrice - activeTrade.stopLoss;
+          } else if (hitSl) {
+            activeTrade.exitTime = currentCandle.time;
+            activeTrade.exitPrice = activeTrade.stopLoss;
+            activeTrade.result = TradeResult.loss;
+            activeTrade.pnlPoints = activeTrade.entryPrice - activeTrade.stopLoss;
+          } else if (hitTp) {
+            activeTrade.exitTime = currentCandle.time;
+            activeTrade.exitPrice = activeTrade.takeProfit;
+            activeTrade.result = TradeResult.win;
+            activeTrade.pnlPoints = activeTrade.entryPrice - activeTrade.takeProfit;
+          }
+        }
         if (activeTrade.result != TradeResult.open) {
           runningPoints += activeTrade.pnlPoints;
           equityCurve.add(runningPoints);
@@ -148,28 +173,4 @@ class Backtester {
   }
 }
 
-            activeTrade.exitPrice = activeTrade.takeProfit;
-            activeTrade.result = TradeResult.win;
-            activeTrade.pnlPoints = activeTrade.takeProfit - activeTrade.entryPrice;
-          }
-        } else {
-          if (currentCandle.high >= activeTrade.stopLoss) hitSl = true;
-          if (currentCandle.low <= activeTrade.takeProfit) hitTp = true;
 
-          if (hitSl && hitTp) {
-            activeTrade.exitTime = currentCandle.time;
-            activeTrade.exitPrice = activeTrade.stopLoss;
-            activeTrade.result = TradeResult.loss;
-            activeTrade.pnlPoints = activeTrade.entryPrice - activeTrade.stopLoss;
-          } else if (hitSl) {
-            activeTrade.exitTime = currentCandle.time;
-            activeTrade.exitPrice = activeTrade.stopLoss;
-            activeTrade.result = TradeResult.loss;
-            activeTrade.pnlPoints = activeTrade.entryPrice - activeTrade.stopLoss;
-          } else if (hitTp) {
-            activeTrade.exitTime = currentCandle.time;
-            activeTrade.exitPrice = activeTrade.takeProfit;
-            activeTrade.result = TradeResult.win;
-            activeTrade.pnlPoints = activeTrade.entryPrice - activeTrade.takeProfit;
-          }
-        }
