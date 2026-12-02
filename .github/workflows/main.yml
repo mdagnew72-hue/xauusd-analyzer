@@ -22,8 +22,24 @@ jobs:
         with:
           channel: stable
 
-      - name: Generate missing Android wrapper files
-        run: flutter create . --platforms=android
+      - name: Ensure Android project files exist
+        run: |
+          if [ ! -f "android/app/build.gradle.kts" ] && [ ! -f "android/app/build.gradle" ]; then
+            flutter create . --platforms=android
+          fi
+
+      - name: Fix Kotlin JVM target in build.gradle.kts if present
+        run: |
+          if [ -f "android/app/build.gradle.kts" ]; then
+            python3 -c '
+          from pathlib import Path
+          p = Path("android/app/build.gradle.kts")
+          text = p.read_text()
+          text = text.replace("jvmTarget = \"1.8\"", "jvmTarget = \"17\"")
+          text = text.replace("jvmTarget = \"11\"", "jvmTarget = \"17\"")
+          p.write_text(text)
+          '
+          fi
 
       - name: Install dependencies
         run: flutter pub get
@@ -31,8 +47,7 @@ jobs:
       - name: Build Debug APK
         run: flutter build apk --debug
 
-      - name: Upload APK
-        uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v4
         with:
           name: xauusd-analyzer-apk
           path: build/app/outputs/flutter-apk/app-debug.apk
