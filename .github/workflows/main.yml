@@ -22,24 +22,10 @@ jobs:
         with:
           channel: stable
 
-      - name: Ensure Android project files exist
+      - name: Replace legacy Android v1 folder with clean v2 Android files
         run: |
-          if [ ! -f "android/app/build.gradle.kts" ] && [ ! -f "android/app/build.gradle" ]; then
-            flutter create . --platforms=android
-          fi
-
-      - name: Fix Kotlin JVM target in build.gradle.kts if present
-        run: |
-          if [ -f "android/app/build.gradle.kts" ]; then
-            python3 -c '
-          from pathlib import Path
-          p = Path("android/app/build.gradle.kts")
-          text = p.read_text()
-          text = text.replace("jvmTarget = \"1.8\"", "jvmTarget = \"17\"")
-          text = text.replace("jvmTarget = \"11\"", "jvmTarget = \"17\"")
-          p.write_text(text)
-          '
-          fi
+          rm -rf android
+          flutter create . --platforms=android
 
       - name: Install dependencies
         run: flutter pub get
